@@ -1,11 +1,11 @@
 ---
 name: paper-review-workbench
-description: Set up and use a local review workbench where the user approves, rejects or comments on each edit Claude proposes to a paper, thesis chapter or other long document. Use when the user wants to review Claude's edits one by one, asks for a new version of a document under review, or says the review workbench, review round or proposed edits.
+description: Set up and use a local review workbench where the user approves, rejects or comments on each edit the agent proposes to a paper, thesis chapter or other long document. Use when the user wants to review the agent's edits one by one, asks for a new version of a document under review, or says the review workbench, review round or proposed edits.
 ---
 
 # Paper review workbench
 
-The workbench is a small local web app. The document is in the middle pane. Every edit Claude proposes is a numbered card on the right, and the same edit is highlighted in the text. The user approves or rejects each card, writes a comment on it, or selects any text and adds a note. Decisions are saved to disk, so Claude can read them and write the next version.
+The workbench is a small local web app. The document is in the middle pane. Every edit you propose is a numbered card on the right, and the same edit is highlighted in the text. The user approves or rejects each card, writes a comment on it, or selects any text and adds a note. Decisions are saved to disk, so you can read them and write the next version.
 
 Files in this skill:
 
@@ -49,7 +49,7 @@ Rules for edits:
 - Write the `rationale` in one or two plain sentences that say why the edit helps the reader.
 - When one wording change has to happen in several places (a renamed term or section number), use one edit with `places`, so the user decides once.
 - Use `catKey` to group cards: `wording`, `reframing`, `pushback` (content questions or points a reviewer would raise), and `purple` for edits that come from the user's own comments or margin notes.
-- Do not change text outside the placeholders. Everything Claude changes has to be a card.
+- Do not change text outside the placeholders. Everything you change has to be a card.
 
 ## Read the user's decisions
 
@@ -68,7 +68,7 @@ After the user reviews a version, read `review_state.json` in the document folde
 3. Rejected edit: replace the placeholder with `original`. If it was a new block with no original, drop it.
 4. Pending edit with no comment: carry it over unchanged, with the same id, in the new snapshot.
 5. Comment or note: make a new `purple` edit that does what the user asked. Put their words in `userNote` and set `category` to `Your comment on <id>` or `Your note`. If the comment asks a question, answer it in `rationale` and only propose text if the user asked for a change.
-6. Add any new edits of Claude's own, numbered for this version.
+6. Add any new edits of your own, numbered for this version.
 7. Set `label` to something like `V3 (your V2 decisions applied)`.
 
 Never write to `review_state.json` or `review_feedback.md`. They hold the user's work.

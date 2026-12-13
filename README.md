@@ -1,8 +1,10 @@
 # Paper review workbench
 
-Paper review workbench is a Claude skill for going through Claude's edits to a long document one at a time. I wrote it for my own papers. You see the document on the left and Claude's proposed edits as numbered cards on the right. For each card you press Approve or Reject and can add a comment. You can also select any sentence and leave a note. Claude reads your decisions and writes the next version.
+Paper review workbench is an agent skill for going through an AI agent's edits to a long document one at a time. I wrote it for my own papers. You see the document on the left and the agent's proposed edits as numbered cards on the right. For each card you press Approve or Reject and can add a comment. You can also select any sentence and leave a note. The agent reads your decisions and writes the next version.
 
-Each version is a JSON file. For every review round Claude adds a new file and leaves the app files as they are.
+The skill is in the open [Agent Skills](https://agentskills.io) format, so you can use it with Claude Code, Claude.ai, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot and other agents that read `SKILL.md` files.
+
+Each version is a JSON file. For every review round the agent adds a new file and leaves the app files as they are.
 
 ## What you can do in the app
 
@@ -25,13 +27,19 @@ You need Node.js 18 or later. The app has no npm packages. The page loads Tailwi
 
 ## Install the skill
 
-Claude Code: copy the `paper-review-workbench` folder into `~/.claude/skills/` (for all projects) or into `.claude/skills/` in your project.
+With the [skills CLI](https://github.com/vercel-labs/skills) you can install it into any supported agent:
+
+```
+npx skills add cosmin-novac/paper-review-workbench
+```
+
+To install it by hand, copy the `paper-review-workbench` folder into your agent's skills folder. For Claude Code, copy the folder into `~/.claude/skills/` (for all projects) or into `.claude/skills/` in your project.
 
 Claude.ai or the Claude desktop app: zip the `paper-review-workbench` folder and upload it under Settings, Capabilities, Skills.
 
 ## Start a review
 
-Ask Claude something like "set up the review workbench for my thesis chapter in `chapter3.docx`". Claude copies the app to a folder you choose and writes version 1 of your document with its proposed edits.
+Ask your agent something like "set up the review workbench for my thesis chapter in `chapter3.docx`". The agent copies the app to a folder you choose and writes version 1 of your document with its proposed edits.
 
 Start the app:
 
@@ -42,7 +50,7 @@ node server.js
 
 On Windows you can double-click `start.bat`. Then open http://localhost:3456.
 
-When you're done with a round, tell Claude "write the next version". Claude reads your decisions, applies the approved edits, keeps the original text where you rejected an edit, turns your comments into new cards and saves version 2.
+When you're done with a round, tell the agent "write the next version". The agent reads your decisions, applies the approved edits, keeps the original text where you rejected an edit, turns your comments into new cards and saves version 2.
 
 To try the app without a document of your own, copy `paper-review-workbench/examples/demo-paper` into `app/papers/`.
 
@@ -50,7 +58,7 @@ To try the app without a document of your own, copy `paper-review-workbench/exam
 
 ```
 paper-review-workbench/
-  SKILL.md                       instructions for Claude
+  SKILL.md                       instructions for the agent
   app/index.html                 the page
   app/server.js                  local server on port 3456
   app/start.bat, app/start.sh    start scripts
