@@ -1,0 +1,7 @@
+# Your own documents and review decisions stay on your machine
+paper-review-workbench/app/papers/
+paper-review-workbench/app/snapshots/
+paper-review-workbench/app/review_state.json
+paper-review-workbench/app/review_feedback.md
+paper-review-workbench/app/paper.json
+*.tmp

@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Review Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    // Theme: the saved choice, otherwise night mode. Runs before the first paint.
+    const THEME_KEY = 'review_workbench_theme';
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+      const dark = saved !== 'light';
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+    // Colours are CSS variables, so html.dark swaps every Tailwind colour class at once.
+    const themed = (name) => Object.fromEntries(
+      [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map(n => [n, `rgb(var(--${name}-${n}) / <alpha-value>)`])
+    );
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            white: 'rgb(var(--white) / <alpha-value>)',
+            slate: themed('slate'), purple: themed('purple'), emerald: themed('emerald'),
+            rose: themed('rose'), sky: themed('sky'), amber: themed('amber'),
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --slate-50: 248 250 252; --slate-100: 241 245 249; --slate-200: 226 232 240; --slate-300: 203 213 225; --slate-400: 148 163 184; --slate-500: 100 116 139; --slate-600: 71 85 105; --slate-700: 51 65 85; --slate-800: 30 41 59; --slate-900: 15 23 42;
+      --purple-50: 250 245 255; --purple-100: 243 232 255; --purple-200: 233 213 255; --purple-300: 216 180 254; --purple-400: 192 132 252; --purple-500: 168 85 247; --purple-600: 147 51 234; --purple-700: 126 34 206; --purple-800: 107 33 168; --purple-900: 88 28 135;
+      --emerald-50: 236 253 245; --emerald-100: 209 250 229; --emerald-200: 167 243 208; --emerald-300: 110 231 183; --emerald-400: 52 211 153; --emerald-500: 16 185 129; --emerald-600: 5 150 105; --emerald-700: 4 120 87; --emerald-800: 6 95 70; --emerald-900: 6 78 59;
+      --rose-50: 255 241 242; --rose-100: 255 228 230; --rose-200: 254 205 211; --rose-300: 253 164 175; --rose-400: 251 113 133; --rose-500: 244 63 94; --rose-600: 225 29 72; --rose-700: 190 18 60; --rose-800: 159 18 57; --rose-900: 136 19 55;
+      --sky-50: 240 249 255; --sky-100: 224 242 254; --sky-200: 186 230 253; --sky-300: 125 211 252; --sky-400: 56 189 248; --sky-500: 14 165 233; --sky-600: 2 132 199; --sky-700: 3 105 161; --sky-800: 7 89 133; --sky-900: 12 74 110;
+      --amber-50: 255 251 235; --amber-100: 254 243 199; --amber-200: 253 230 138; --amber-300: 252 211 77; --amber-400: 251 191 36; --amber-500: 245 158 11; --amber-600: 217 119 6; --amber-700: 180 83 9; --amber-800: 146 64 14; --amber-900: 120 53 15;
+      --white: 255 255 255;
+    }
+    html.dark {
+      color-scheme: dark;
+      --slate-50: 18 21 26; --slate-100: 34 40 49; --slate-200: 50 58 70; --slate-300: 73 83 95; --slate-400: 127 139 155; --slate-500: 152 163 178; --slate-600: 174 183 195; --slate-700: 192 200 210; --slate-800: 206 213 221; --slate-900: 219 224 231;
+      --purple-50: 36 26 51; --purple-100: 51 36 74; --purple-200: 74 51 105; --purple-300: 107 74 150; --purple-400: 154 111 208; --purple-500: 176 136 224; --purple-600: 189 154 232; --purple-700: 205 178 239; --purple-800: 220 201 245; --purple-900: 234 223 249;
+      --emerald-50: 16 37 30; --emerald-100: 21 53 42; --emerald-200: 29 74 58; --emerald-300: 43 107 84; --emerald-400: 63 156 123; --emerald-500: 79 176 140; --emerald-600: 98 191 156; --emerald-700: 134 209 180; --emerald-800: 169 224 202; --emerald-900: 203 238 222;
+      --rose-50: 44 24 29; --rose-100: 64 34 42; --rose-200: 90 47 58; --rose-300: 128 67 83; --rose-400: 192 100 120; --rose-500: 212 119 138; --rose-600: 222 140 156; --rose-700: 232 169 181; --rose-800: 240 196 204; --rose-900: 247 223 227;
+      --sky-50: 18 35 47; --sky-100: 24 51 68; --sky-200: 33 71 95; --sky-300: 47 102 136; --sky-400: 69 144 188; --sky-500: 87 163 207; --sky-600: 108 178 218; --sky-700: 143 198 229; --sky-800: 177 216 238; --sky-900: 211 233 246;
+      --amber-50: 42 34 18; --amber-100: 61 49 25; --amber-200: 87 69 33; --amber-300: 125 99 47; --amber-400: 194 154 72; --amber-500: 207 167 84; --amber-600: 217 181 103; --amber-700: 229 200 138; --amber-800: 238 217 173; --amber-900: 246 233 208;
+      --white: 25 29 36;
+    }
+
+    /* Subtle custom scrollbars for split panes */
+    .pane-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .pane-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .pane-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* =====================================================================
+       GIT DIFF STYLES (OFF by default, revealed when .show-git-diff is on)
+       ===================================================================== */
+    .git-del {
+      display: none;
+    }
+    .git-ins {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+    }
+    .show-git-diff .git-del {
+      display: inline;
+      background-color: #fee2e2;
+      color: #991b1b;
+      text-decoration: line-through;
+      text-decoration-color: #ef4444;
+      padding: 0 3px;
+      border-radius: 3px;
+      margin-right: 2px;
+      font-size: 0.96em;
+    }
+    .show-git-diff .git-ins {
+      background-color: #dcfce7;
+      color: #166534;
+      padding: 0 3px;
+      border-radius: 3px;
+      border-bottom: 1.5px solid #22c55e;
+    }
+
+    /* =====================================================================
+       CARD INLINE WORD-DIFF STYLES
+       ===================================================================== */
+    .card-diff-del {
+      background-color: #fee2e2;
+      color: #991b1b;
+      text-decoration: line-through;
+      text-decoration-color: #ef4444;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .card-diff-ins {
+      background-color: #dcfce7;
+      color: #166534;
+      text-decoration: none;
+      padding: 0 2px;
+      border-radius: 3px;
+      border-bottom: 1.5px solid #22c55e;
+    }
+
+    /* =====================================================================
+       AI INLINE DIFF HIGHLIGHTS
+       ===================================================================== */
+    .diff-highlight {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin: 0 -1px;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .diff-highlight[data-status="pending"] {
+      background-color: #f3e8ff;
+      border-bottom: 2px solid #9333ea;
+      color: #1e1b4b;
+    }
+    .diff-highlight[data-status="pending"]:hover {
+      background-color: #e9d5ff;
+    }
+    .diff-highlight[data-status="approved"] {
+      background-color: #dcfce7;
+      border-bottom: 2px solid #16a34a;
+      color: #052e16;
+    }
+    .diff-highlight[data-status="approved"]:hover {
+      background-color: #bbf7d0;
+    }
+    .diff-highlight[data-status="approved"].live-preview-active {
+      background-color: #f0fdf4;
+      border-bottom: 1.5px solid #22c55e;
+      color: #0f172a;
+    }
+    .diff-highlight[data-status="rejected"] {
+      background-color: #f1f5f9;
+      border-bottom: 1.5px dashed #94a3b8;
+      color: #64748b;
+      text-decoration: line-through;
+      text-decoration-color: #94a3b8;
+    }
+    .diff-highlight[data-status="rejected"]:hover {
+      background-color: #e2e8f0;
+    }
+    .diff-highlight.is-active {
+      box-shadow: 0 0 0 2px #0f172a;
+      border-radius: 4px;
+    }
+
+    /* A proposal that adds a whole block: heading, paragraph, table or figure */
+    .diff-highlight.diff-block.diff-block.diff-block {
+      display: block;
+      position: relative;
+      margin: 1.6rem -0.9rem 1.2rem;
+      padding: 0.9rem 0.9rem 0.1rem;
+      border: 0;
+      border-left: 3px solid #9333ea;
+      background-color: #faf5ff;
+      color: inherit;
+      text-decoration: none;
+    }
+    .diff-highlight.diff-block.diff-block.diff-block.hidden { display: none; }
+    .diff-highlight.diff-block.diff-block.diff-block:hover { background-color: #f3e8ff; }
+    .diff-highlight.diff-block.diff-block.diff-block::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.4rem;
+      font: 600 0.68rem Inter, system-ui, sans-serif;
+      color: #7e22ce;
+    }
+    .diff-highlight.diff-block.diff-block.diff-block[data-status="approved"] { border-left-color: #16a34a; background-color: #f0fdf4; }
+    .diff-highlight.diff-block.diff-block.diff-block[data-status="approved"]::before { color: #15803d; }
+    .diff-highlight.diff-block.diff-block.diff-block[data-status="rejected"] { border-left-color: #94a3b8; background-color: #f8fafc; opacity: 0.5; }
+    .diff-highlight.diff-block.diff-block.diff-block[data-status="rejected"]::before { color: #64748b; }
+    .diff-highlight.diff-block.diff-block.diff-block.live-preview-active { margin: 0; padding: 0; border: 0; background: transparent; }
+    .diff-highlight.diff-block.diff-block.diff-block.live-preview-active::before { content: none; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block { background-color: #221c2e; color: inherit; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block:hover { background-color: #2a2239; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block::before { color: #bd9ae8; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block[data-status="approved"] { background-color: #17261f; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block[data-status="approved"]::before { color: #62bf9c; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block[data-status="rejected"] { background-color: #1d2229; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block[data-status="rejected"]::before { color: #98a3b2; }
+    html.dark .diff-highlight.diff-block.diff-block.diff-block.live-preview-active { background: transparent; }
+
+    /* =====================================================================
+       USER CUSTOM SELECTION COMMENT HIGHLIGHTS
+       ===================================================================== */
+    .user-note-mark {
+      background-color: #e0f2fe;
+      border-bottom: 2px solid #0284c7;
+      color: #0c4a6e;
+      border-radius: 3px;
+      padding: 0 2px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .user-note-mark:hover {
+      background-color: #bae6fd;
+    }
+    .user-note-mark.is-active {
+      box-shadow: 0 0 0 2px #0369a1;
+    }
+    @keyframes notePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(2, 132, 199, 0); }
+    }
+    .note-pulse {
+      animation: notePulse 0.9s ease-out 2;
+    }
+
+    /* Review card active state */
+    .review-card {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .review-card.is-active {
+      border-color: #0f172a;
+      box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Manuscript typography */
+    .manuscript-prose p {
+      margin-bottom: 1.15rem;
+      line-height: 1.78;
+      font-size: 1.0625rem;
+      color: #1e293b;
+    }
+    .manuscript-prose ul {
+      margin-bottom: 1.15rem;
+      padding-left: 1.35rem;
+      list-style-type: disc;
+    }
+    .manuscript-prose li {
+      margin-bottom: 0.65rem;
+      line-height: 1.72;
+      font-size: 1.03rem;
+      color: #1e293b;
+    }
+
+    /* =====================================================================
+       NIGHT MODE: colours that are not Tailwind classes
+       ===================================================================== */
+    html.dark .pane-scroll::-webkit-scrollbar-thumb { background: #49535f; }
+    html.dark .pane-scroll::-webkit-scrollbar-thumb:hover { background: #7f8b9b; }
+    html.dark .manuscript-prose p,
+    html.dark .manuscript-prose li { color: #ced5dd; }
+    html.dark .manuscript-prose img { filter: invert(0.89) hue-rotate(180deg); border-radius: 6px; }
+    html.dark .show-git-diff .git-del,
+    html.dark .card-diff-del { background-color: #4a2329; color: #f0bcc3; }
+    html.dark .show-git-diff .git-ins,
+    html.dark .card-diff-ins { background-color: #1b4030; color: #b4e3c9; }
+    html.dark .diff-highlight[data-status="pending"] { background-color: #33264a; border-bottom-color: #9a6fd0; color: #e6dcf5; }
+    html.dark .diff-highlight[data-status="pending"]:hover { background-color: #43325f; }
+    html.dark .diff-highlight[data-status="approved"] { background-color: #1a3b2d; border-bottom-color: #3f9c7b; color: #cdeedd; }
+    html.dark .diff-highlight[data-status="approved"]:hover { background-color: #234e3c; }
+    html.dark .diff-highlight[data-status="approved"].live-preview-active { background-color: #16291f; color: #d8e6de; }
+    html.dark .diff-highlight[data-status="rejected"] { background-color: #262c35; border-bottom-color: #7f8b9b; color: #98a3b2; }
+    html.dark .diff-highlight[data-status="rejected"]:hover { background-color: #323a46; }
+    html.dark .diff-highlight.is-active { box-shadow: 0 0 0 2px #aeb7c3; }
+    html.dark .user-note-mark { background-color: #183a4f; border-bottom-color: #4590bc; color: #cde6f5; }
+    html.dark .user-note-mark:hover { background-color: #214a64; }
+    html.dark .user-note-mark.is-active { box-shadow: 0 0 0 2px #6cb2da; }
+    html.dark .review-card.is-active { border-color: #aeb7c3; box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.5); }
+    /* dark buttons and the selected version stay dark instead of turning bright */
+    html.dark .bg-slate-900 { background-color: #3a4452; }
+    html.dark .bg-slate-900:hover { background-color: #465162; }
+    html.dark .bg-slate-900, html.dark .bg-slate-900 .text-white { color: #e6eaf0; }
+    html.dark .bg-slate-900 .text-slate-300 { color: #c0c8d2; }
+    html.dark #exportModal { background-color: rgba(0, 0, 0, 0.6); }
+    html.dark #gitDiffBanner { background-color: #222831; color: #dbe0e7; border-color: #323a46; }
+
+    /* Floating selection pill */
+    #selectionPill {
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased overflow-hidden h-screen flex flex-col">
+
+  <!-- Top Sticky Header Bar (56px) -->
+  <header class="h-14 shrink-0 bg-white border-b border-slate-200 px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-2.5 z-30">
+    <!-- Left: Sidebar Toggle + Active Paper Title + Section Jump -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button
+        id="sidebarToggleBtn"
+        type="button"
+        aria-expanded="true"
+        title="Toggle Papers &amp; Versions sidebar [Shortcut: []"
+        class="h-8 w-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center shrink-0 transition"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="14" height="12" rx="2"/>
+          <path d="M8 4v12"/>
+        </svg>
+      </button>
+
+      <div class="hidden xl:flex items-center gap-2 min-w-0">
+        <h1 id="activePaperTitle" class="text-sm font-semibold text-slate-900 truncate max-w-[230px]" title="Document">
+          Document
+        </h1>
+        <span id="activeVersionBadge" class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-mono font-semibold text-slate-700 shrink-0">
+          V1
+        </span>
+      </div>
+
+      <!-- Section Navigator (populated dynamically from active manuscript) -->
+      <select id="sectionJump" aria-label="Jump to section" class="h-8 pl-2.5 pr-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/15 cursor-pointer max-w-[180px]">
+        <option value="">Sections...</option>
+      </select>
+
+      <span id="progressPill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/80 shrink-0 tabular-nums">
+        0 / 0 reviewed &middot; 0 notes
+      </span>
+      <span id="diskSyncPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200/80 shrink-0">
+        <span id="diskSyncDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span id="diskSyncText">Connecting...</span>
+      </span>
+    </div>
+
+    <!-- Right: Git Diff Toggle + Live Preview Toggle + Export -->
+    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <!-- Git Diff Toggle Pill -->
+      <button
+        id="gitDiffToggle"
+        type="button"
+        aria-pressed="false"
+        title="Show editorial git diffs (Original → Revised) [Shortcut: G]"
+        class="h-8 px-2.5 sm:px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition inline-flex items-center gap-1.5"
+      >
+        <span id="gitDiffDot" class="w-2 h-2 rounded-full bg-slate-300 transition-colors"></span>
+        <span class="hidden sm:inline">Git Diff: Orig &rarr; Rev</span>
+        <span class="sm:hidden">Git Diff</span>
+      </button>
+
+      <!-- Live Preview Toggle Pill -->
+      <button
+        id="livePreviewToggle"
+        type="button"
+        aria-pressed="false"
+        title="Swap approved AI edits live into the manuscript [Shortcut: P]"
+        class="h-8 px-2.5 sm:px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition inline-flex items-center gap-1.5"
+      >
+        <span id="livePreviewDot" class="w-2 h-2 rounded-full bg-slate-300 transition-colors"></span>
+        <span class="hidden sm:inline">Live Preview</span>
+        <span class="sm:hidden">Preview</span>
+      </button>
+
+      <!-- Night Mode Toggle -->
+      <button
+        id="themeToggle"
+        type="button"
+        title="Switch between day and night mode [Shortcut: N]"
+        aria-label="Night mode"
+        class="h-8 px-2.5 sm:px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition inline-flex items-center gap-1.5"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16.5 12.2A7 7 0 017.8 3.5a7 7 0 108.7 8.7z"/>
+        </svg>
+        <span id="themeToggleLabel" class="hidden sm:inline">Night</span>
+      </button>
+
+      <!-- Export Feedback Button -->
+      <button
+        id="exportBtn"
+        type="button"
+        class="h-8 px-3 sm:px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-medium transition inline-flex items-center gap-1.5 shadow-xs"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/>
+        </svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Pane Switcher (visible below lg) -->
+  <div class="lg:hidden flex items-center justify-between px-4 py-2 bg-slate-50 border-b border-slate-200 shrink-0 gap-2">
+    <div class="flex items-center bg-slate-200/70 p-0.5 rounded-lg text-xs font-medium">
+      <button id="mobileTabPaper" class="px-3 py-1 rounded-md bg-white text-slate-900 shadow-xs">Manuscript</button>
+      <button id="mobileTabCards" class="px-3 py-1 rounded-md text-slate-600">Reviews (<span id="mobileCount">0</span>)</button>
+    </div>
+    <span id="mobileProgress" class="text-xs font-medium text-slate-600 tabular-nums">0 / 0 &middot; 0 notes</span>
+  </div>
+
+  <!-- Main Split-Pane Workspace -->
+  <div class="relative flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- Collapsible Left Sidebar: Papers & Versions -->
+    <aside id="papersSidebar" class="w-64 shrink-0 h-full flex flex-col bg-slate-50/90 border-r border-slate-200 z-20 max-lg:fixed max-lg:inset-y-14 max-lg:left-0 max-lg:shadow-xl transition-all">
+      <div class="h-11 px-3.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 bg-slate-50">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xs font-semibold text-slate-800 tracking-tight">Papers</span>
+          <span id="papersCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 text-slate-700 tabular-nums">0</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button
+            id="refreshPapersBtn"
+            type="button"
+            title="Rescan papers and snapshots from disk"
+            class="h-7 w-7 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 flex items-center justify-center transition"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 10a6 6 0 11-1.76-4.24L16 7.5M16 4v3.5h-3.5"/>
+            </svg>
+          </button>
+          <button
+            id="collapseSidebarBtn"
+            type="button"
+            title="Collapse sidebar [Shortcut: []"
+            class="h-7 w-7 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 flex items-center justify-center transition"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.5 5.5L8 10l4.5 4.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="papersTreeContainer" class="flex-1 overflow-y-auto pane-scroll p-2.5 space-y-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-3 py-2.5 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 leading-snug shrink-0">
+        Add more papers under <code class="font-mono text-[10px] bg-slate-200/70 px-1 py-0.5 rounded text-slate-700">papers/&lt;name&gt;/snapshots/</code>
+      </div>
+    </aside>
+
+    <!-- Middle Pane: Manuscript Canvas -->
+    <main id="manuscriptPane" class="relative flex-1 min-w-0 h-full overflow-y-auto pane-scroll bg-white border-r border-slate-200">
+      <!-- Subtle Git Diff Legend Bar (Visible only when Git Diff is ON) -->
+      <div id="gitDiffBanner" class="hidden sticky top-0 z-20 bg-slate-900/95 backdrop-blur-xs text-white px-6 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold">Showing Original &rarr; Revised editorial git diffs</span>
+          
+        </div>
+        <div class="flex items-center gap-2.5 text-[11px]">
+          <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-900 line-through">removed</span></span>
+          <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900">added</span></span>
+        </div>
+      </div>
+
+      <!-- Subtle Selection Hint Bar -->
+      <div class="max-w-[700px] mx-auto px-6 sm:px-10 pt-5 pb-0 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Tip: Select any text in the manuscript to leave a custom comment.</span>
+        <span class="hidden sm:inline font-mono">[: Papers &middot; G: Git Diff &middot; P: Preview &middot; D: Card Diff &middot; N: Night</span>
+      </div>
+
+      <article id="manuscriptContent" class="max-w-[700px] mx-auto px-6 sm:px-10 py-8 sm:py-10 font-serif manuscript-prose">
+        <!-- Rendered dynamically -->
+      </article>
+    </main>
+
+    <!-- Right Pane (38%): Review Sidebar -->
+    <aside id="reviewPane" class="hidden lg:flex w-full lg:w-[38%] lg:min-w-[340px] lg:max-w-[520px] shrink-0 h-full flex-col bg-slate-50 min-h-0">
+      <!-- Status Filter Tabs -->
+      <div class="px-3.5 pt-3 pb-2 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2.5">
+        <div id="statusFilterGroup" class="grid grid-cols-5 bg-slate-200/70 p-0.5 rounded-lg text-[11px] font-medium">
+          <button data-status-filter="all" class="status-tab py-1.5 rounded-md bg-white text-slate-900 shadow-xs transition truncate px-1">All</button>
+          <button data-status-filter="pending" class="status-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition truncate px-1">Pending</button>
+          <button data-status-filter="approved" class="status-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition truncate px-1">Approved</button>
+          <button data-status-filter="rejected" class="status-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition truncate px-1">Rejected</button>
+          <button data-status-filter="notes" class="status-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition truncate px-1">Notes (<span id="notesTabCount">0</span>)</button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryFilterGroup" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button data-cat-filter="all" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 text-white transition">All</button>
+          <button data-cat-filter="purple" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Author</button>
+          <button data-cat-filter="pushback" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Content / Pushback</button>
+          <button data-cat-filter="wording" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Wording</button>
+          <button data-cat-filter="reframing" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Reframing</button>
+        </div>
+
+        <!-- Card Compare Mode Toggle -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <span class="text-[11px] font-medium text-slate-500">Compare mode</span>
+          <div id="cardViewToggleGroup" class="inline-flex bg-slate-200/70 p-0.5 rounded-lg text-[11px] font-medium" title="Switch between stacked texts and inline word diff [Shortcut: D]">
+            <button type="button" data-card-view="split" class="card-view-tab px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs transition">Two texts</button>
+            <button type="button" data-card-view="diff" class="card-view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">Inline diff</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Custom Comment Composer (Hidden until user clicks "+ Add Comment" on a selection) -->
+      <div id="customNoteComposer" class="hidden mx-3.5 mt-3 p-3.5 rounded-xl bg-white border-2 border-sky-500 shadow-md shrink-0 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">New Custom Note</span>
+            <span id="composerSectionLabel" class="text-[11px] font-medium text-slate-500">Section</span>
+          </div>
+          <button id="cancelComposerBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xs px-1">Cancel</button>
+        </div>
+        <blockquote id="composerQuote" class="text-xs italic text-slate-700 bg-sky-50/70 border-l-2 border-sky-500 pl-2.5 py-1.5 rounded-r-md line-clamp-3"></blockquote>
+        <textarea
+          id="composerTextarea"
+          rows="3"
+          placeholder="Write your comment, question, or desired rewrite..."
+          class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-500 focus:outline-none text-xs text-slate-800 resize-y"
+        ></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button id="saveCustomNoteBtn" type="button" class="h-8 px-3.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium transition">
+            Save Note
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards List -->
+      <div id="reviewCardsContainer" class="flex-1 overflow-y-auto pane-scroll p-3.5 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating "+ Add Comment" Pill on Text Selection -->
+  <button
+    id="selectionPill"
+    type="button"
+    class="fixed z-50 hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-sky-600 text-white text-xs font-medium shadow-lg border border-white/15 cursor-pointer"
+  >
+    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M10 4v12M4 10h12"/>
+    </svg>
+    <span>Add Comment</span>
+  </button>
+
+  <!-- Export Feedback Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Export Review Feedback</h2>
+          <p id="exportSummaryLine" class="text-xs text-slate-500 mt-0.5">0 approved, 0 rejected, 0 pending &middot; 0 custom notes</p>
+        </div>
+        <button id="closeExportModal" type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <div class="p-5 flex-1 overflow-y-auto pane-scroll bg-slate-50">
+        <textarea id="exportTextarea" readonly class="w-full h-72 sm:h-80 p-3.5 rounded-xl border border-slate-200 bg-white font-mono text-xs text-slate-800 leading-relaxed focus:outline-none resize-none"></textarea>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
+        <!-- Inline 2-step Reset All (no confirm() dialog) -->
+        <button id="resetAllBtn" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition">
+          Reset All
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="downloadMdBtn" type="button" class="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12"/>
+            </svg>
+            <span>Download .md</span>
+          </button>
+          <button id="copyExportBtn" type="button" class="h-9 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 13V4.5A1.5 1.5 0 015.5 3H14"/>
+            </svg>
+            <span id="copyBtnLabel">Copy Markdown</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 2. MULTI-PAPER & SNAPSHOTS LOADED FROM DISK VIA /api/papers & /api/snapshot
+    // =========================================================================
+    let papersList = [];
+    let activePaperId = 'default';
+    let activePaperTitle = 'Document';
+    let availableVersions = [];
+    let activeVersion = 'v1';
+    let activeManuscriptHtml = '';
+    let DIFFS = [];
+    let DIFF_MAP = {};
+    let expandedPapers = {};
+
+    const SIDEBAR_KEY = 'review_workbench_sidebar_collapsed';
+    const LAST_PAPER_KEY = 'review_workbench_last_paper';
+
+    async function fetchPapersFromDisk() {
+      try {
+        const res = await fetch('/api/papers', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.papers)) return data.papers;
+        }
+      } catch (e) {}
+
+      // Fallback for older server.js that only has /api/snapshots
+      try {
+        const res = await fetch('/api/snapshots', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const versions = Array.isArray(data.versions) ? data.versions : [];
+          if (versions.length) {
+            return [{ id: 'default', title: activePaperTitle, versions }];
+          }
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    async function loadSnapshotFromDisk(paperId, ver) {
+      try {
+        const url = `/api/snapshot?paper=${encodeURIComponent(paperId)}&ver=${encodeURIComponent(ver)}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'review_workbench_v2_round2';
+    let state = {
+      statuses: {},       // { [diffId]: 'pending' | 'approved' | 'rejected' }
+      comments: {},       // { [diffId]: string }
+      customNotes: [],    // [{ id, quote, section, text, createdAt }]
+      statusFilter: 'all',// 'all' | 'pending' | 'approved' | 'rejected' | 'notes'
+      catFilter: 'all',   // 'all' | 'purple' (Author: the author's own edits and notes) | 'pushback' | 'wording' | 'reframing'
+      gitDiff: false,
+      livePreview: false,
+      cardView: 'split',  // 'split' | 'diff'
+      activeId: null
+    };
+    const CARD_VIEW_KEY = 'review_workbench_card_view';
+
+    let pendingSelection = null; // { range, quote, section }
+    let resetConfirmArmed = false;
+
+    let diskOnline = false;
+    let diskSaveTimer = null;
+
+    function setDiskStatus(mode, label) {
+      const pill = document.getElementById('diskSyncPill');
+      const dot = document.getElementById('diskSyncDot');
+      const txt = document.getElementById('diskSyncText');
+      if (!pill || !dot || !txt) return;
+      txt.textContent = label;
+      if (mode === 'ok') {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else if (mode === 'saving') {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+      } else {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+      }
+    }
+
+    function getPaperStorageKey(paperId) {
+      return paperId === 'default' ? STORAGE_KEY : `${STORAGE_KEY}_${paperId}`;
+    }
+
+    async function loadState(paperId = activePaperId) {
+      let loaded = false;
+      state.statuses = {};
+      state.comments = {};
+      state.customNotes = [];
+      try {
+        const res = await fetch(`/api/state?paper=${encodeURIComponent(paperId)}`, { cache: 'no-store' });
+        if (res.ok) {
+          const parsed = await res.json();
+          if (parsed && typeof parsed === 'object') {
+            state.statuses = parsed.statuses || {};
+            state.comments = parsed.comments || {};
+            state.customNotes = Array.isArray(parsed.customNotes) ? parsed.customNotes : [];
+            diskOnline = true;
+            loaded = true;
+            const t = parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'ready';
+            setDiskStatus('ok', 'Saved to disk · ' + t);
+          }
+        }
+      } catch (e) {
+        diskOnline = false;
+        setDiskStatus('offline', 'Run start.bat to save to disk');
+      }
+
+      if (!loaded) {
+        try {
+          const raw = localStorage.getItem(getPaperStorageKey(paperId));
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.statuses = parsed.statuses || {};
+              state.comments = parsed.comments || {};
+              state.customNotes = Array.isArray(parsed.customNotes) ? parsed.customNotes : [];
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load saved review state:', e);
+        }
+      }
+
+      if (!diskOnline && document.getElementById('diskSyncText')?.textContent === 'Connecting...') {
+        setDiskStatus('offline', 'Run start.bat to save to disk');
+      }
+
+      DIFFS.forEach(d => {
+        if (state.statuses[d.id] !== 'approved' && state.statuses[d.id] !== 'rejected') {
+          state.statuses[d.id] = 'pending';
+        }
+      });
+    }
+
+    async function persistStateToDiskNow(paperId = activePaperId) {
+      try {
+        const md = buildExportMarkdown().text;
+        const res = await fetch(`/api/state?paper=${encodeURIComponent(paperId)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            paper: paperId,
+            activeVersion,
+            statuses: state.statuses,
+            comments: state.comments,
+            customNotes: state.customNotes,
+            markdown: md
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const out = await res.json();
+        diskOnline = true;
+        const t = new Date(out.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setDiskStatus('ok', 'Saved to disk · ' + t);
+      } catch (e) {
+        setDiskStatus('offline', 'Save failed - check terminal');
+      }
+    }
+
+    async function flushSaveState() {
+      if (diskSaveTimer) {
+        clearTimeout(diskSaveTimer);
+        diskSaveTimer = null;
+        await persistStateToDiskNow(activePaperId);
+      }
+    }
+
+    function saveState() {
+      const targetPaper = activePaperId;
+      try {
+        localStorage.setItem(getPaperStorageKey(targetPaper), JSON.stringify({
+          statuses: state.statuses,
+          comments: state.comments,
+          customNotes: state.customNotes
+        }));
+      } catch (e) {
+        console.warn('Could not save review state:', e);
+      }
+
+      setDiskStatus('saving', 'Saving...');
+      clearTimeout(diskSaveTimer);
+      diskSaveTimer = setTimeout(async () => {
+        diskSaveTimer = null;
+        await persistStateToDiskNow(targetPaper);
+      }, 150);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function tokenizeForDiff(str) {
+      return String(str || '').match(/\s+|[A-Za-z0-9_\u00C0-\u024F\u0370-\u03FF\u2080-\u209F]+|[^\sA-Za-z0-9_\u00C0-\u024F\u0370-\u03FF\u2080-\u209F]+/g) || [];
+    }
+
+    function renderWordDiffHtml(original, proposed) {
+      const a = tokenizeForDiff(original);
+      const b = tokenizeForDiff(proposed);
+      const m = a.length;
+      const n = b.length;
+
+      // Fallback for unusually huge strings to avoid O(m*n) lag
+      if (m * n > 250000) {
+        return `<del class="card-diff-del">${escapeHtml(original)}</del> <ins class="card-diff-ins">${escapeHtml(proposed)}</ins>`;
+      }
+
+      // LCS dynamic programming table
+      const dp = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          if (a[i] === b[j]) {
+            dp[i][j] = dp[i + 1][j + 1] + 1;
+          } else {
+            dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+          }
+        }
+      }
+
+      const ops = [];
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          ops.push({ type: 'eq', text: a[i] });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          ops.push({ type: 'del', text: a[i] });
+          i++;
+        } else {
+          ops.push({ type: 'ins', text: b[j] });
+          j++;
+        }
+      }
+      while (i < m) { ops.push({ type: 'del', text: a[i++] }); }
+      while (j < n) { ops.push({ type: 'ins', text: b[j++] }); }
+
+      // Coalesce adjacent ops of the same type (and keep del before ins inside change runs)
+      const merged = [];
+      for (const op of ops) {
+        if (merged.length && merged[merged.length - 1].type === op.type) {
+          merged[merged.length - 1].text += op.text;
+        } else {
+          merged.push({ type: op.type, text: op.text });
+        }
+      }
+
+      return merged.map(seg => {
+        if (seg.type === 'eq') return escapeHtml(seg.text);
+        if (seg.type === 'del') return `<del class="card-diff-del">${escapeHtml(seg.text)}</del>`;
+        return `<ins class="card-diff-ins">${escapeHtml(seg.text)}</ins>`;
+      }).join('');
+    }
+
+    function categoryBadgeClass(catKey) {
+      switch (catKey) {
+        case 'purple': return 'bg-purple-50 text-purple-700 border-purple-200/80';
+        case 'pushback': return 'bg-rose-50 text-rose-700 border-rose-200/80';
+        case 'reframing': return 'bg-amber-50 text-amber-800 border-amber-200/80';
+        case 'wording': return 'bg-slate-100 text-slate-700 border-slate-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function statusDotHtml(status) {
+      if (status === 'approved') {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Approved</span>`;
+      }
+      if (status === 'rejected') {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Rejected</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[11px] font-medium text-purple-700"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Pending</span>`;
+    }
+
+    // =========================================================================
+    // 4. MANUSCRIPT RENDERING & CUSTOM NOTE MARKING
+    // =========================================================================
+
+    function setSidebarCollapsed(collapsed) {
+      const sidebar = document.getElementById('papersSidebar');
+      const toggleBtn = document.getElementById('sidebarToggleBtn');
+      if (!sidebar) return;
+      sidebar.classList.toggle('hidden', collapsed);
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      }
+      try { localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('papersSidebar');
+      if (!sidebar) return;
+      setSidebarCollapsed(!sidebar.classList.contains('hidden'));
+    }
+
+    function updateHeaderPaperMeta() {
+      const titleEl = document.getElementById('activePaperTitle');
+      const verBadge = document.getElementById('activeVersionBadge');
+      if (titleEl) {
+        titleEl.textContent = activePaperTitle;
+        titleEl.title = activePaperTitle;
+      }
+      if (verBadge) {
+        verBadge.textContent = (activeVersion || 'v1').toUpperCase();
+      }
+      document.title = `Manuscript Review - ${activePaperTitle}`;
+    }
+
+    function syncSectionJumpDropdown() {
+      const select = document.getElementById('sectionJump');
+      const manuscript = document.getElementById('manuscriptContent');
+      if (!select || !manuscript) return;
+      const sections = Array.from(manuscript.querySelectorAll('section[id]'));
+      if (!sections.length) {
+        select.innerHTML = '<option value="">No sections</option>';
+        return;
+      }
+      select.innerHTML = sections.map(sec => {
+        const id = sec.getAttribute('id') || '';
+        const name = sec.getAttribute('data-section-name') || sec.querySelector('h2')?.textContent?.trim() || id;
+        return `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`;
+      }).join('');
+    }
+
+    function renderPapersSidebar() {
+      const container = document.getElementById('papersTreeContainer');
+      const countBadge = document.getElementById('papersCountBadge');
+      if (countBadge) countBadge.textContent = String(papersList.length);
+      if (!container) return;
+
+      if (!papersList.length) {
+        container.innerHTML = `
+          <div class="p-3 rounded-lg border border-dashed border-slate-200 bg-white text-xs text-slate-500 text-center">
+            No papers found on disk.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = papersList.map(paper => {
+        const isCurrentPaper = paper.id === activePaperId;
+        const isExpanded = expandedPapers[paper.id] !== false;
+        const versionsDesc = [...(paper.versions || [])].reverse();
+        const chevronClass = isExpanded ? 'rotate-90' : '';
+
+        return `
+          <div class="rounded-xl border ${isCurrentPaper ? 'border-slate-300 bg-white shadow-2xs' : 'border-slate-200/80 bg-white/70'} overflow-hidden">
+            <button
+              type="button"
+              data-paper-toggle="${escapeHtml(paper.id)}"
+              class="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition"
+              title="${escapeHtml(paper.title)}"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${chevronClass}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7.5 5.5L12 10l-4.5 4.5"/>
+                </svg>
+                <span class="text-xs font-semibold ${isCurrentPaper ? 'text-slate-900' : 'text-slate-700'} truncate">${escapeHtml(paper.title)}</span>
+              </div>
+              <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 shrink-0 tabular-nums">
+                ${versionsDesc.length}v
+              </span>
+            </button>
+            ${isExpanded ? `
+              <div class="px-1.5 pb-1.5 pt-0.5 space-y-0.5 border-t border-slate-100 max-h-60 overflow-y-auto pane-scroll">
+                ${versionsDesc.length ? versionsDesc.map(v => {
+                  const isCurVer = isCurrentPaper && v.version === activeVersion;
+                  const cleanLabel = (v.label || '').replace(new RegExp('^' + v.version + '\s*', 'i'), '').replace(/^\(|\)$/g, '').trim();
+                  const rowCls = isCurVer
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-700 hover:bg-slate-100';
+                  const subCls = isCurVer ? 'text-slate-300' : 'text-slate-400';
+                  const pillCls = isCurVer ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500';
+                  return `
+                    <button
+                      type="button"
+                      data-select-paper="${escapeHtml(paper.id)}"
+                      data-select-ver="${escapeHtml(v.version)}"
+                      title="${escapeHtml(v.label || v.version.toUpperCase())}"
+                      class="w-full px-2 py-1.5 rounded-lg text-left flex items-center justify-between gap-1.5 transition ${rowCls}"
+                    >
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="font-mono text-[11px] font-semibold shrink-0">${escapeHtml(v.version.toUpperCase())}</span>
+                        ${cleanLabel ? `<span class="text-[11px] truncate ${subCls}">${escapeHtml(cleanLabel)}</span>` : ''}
+                      </div>
+                      <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md shrink-0 tabular-nums ${pillCls}">${v.diffCount ?? 0}</span>
+                    </button>
+                  `;
+                }).join('') : `
+                  <div class="px-2 py-1.5 text-[11px] text-slate-400">No snapshots yet</div>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-paper-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.getAttribute('data-paper-toggle');
+          expandedPapers[pid] = expandedPapers[pid] === false ? true : false;
+          renderPapersSidebar();
+        });
+      });
+
+      container.querySelectorAll('button[data-select-paper]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.getAttribute('data-select-paper');
+          const ver = btn.getAttribute('data-select-ver');
+          selectPaperVersion(pid, ver);
+          if (window.innerWidth < 1024) setSidebarCollapsed(true);
+        });
+      });
+    }
+
+    function getActiveTemplateHtml() {
+      return activeManuscriptHtml;
+    }
+
+    async function selectPaperVersion(paperId, ver) {
+      if (!paperId || !ver) return false;
+      const switchingPaper = paperId !== activePaperId;
+      if (switchingPaper) {
+        await flushSaveState();
+      }
+
+      const paperObj = papersList.find(p => p.id === paperId);
+      const snap = await loadSnapshotFromDisk(paperId, ver);
+      if (!snap) return false;
+
+      activePaperId = paperId;
+      activePaperTitle = (paperObj && paperObj.title) || snap.title || paperId;
+      availableVersions = (paperObj && paperObj.versions) || [];
+      activeVersion = snap.version || ver;
+      activeManuscriptHtml = snap.manuscriptHtml || '';
+      DIFFS = Array.isArray(snap.diffs) ? snap.diffs : [];
+      DIFF_MAP = Object.fromEntries(DIFFS.map(d => [d.id, d]));
+      expandedPapers[paperId] = true;
+
+      try { localStorage.setItem(LAST_PAPER_KEY, paperId); } catch (e) {}
+
+      if (switchingPaper) {
+        await loadState(paperId);
+      }
+
+      DIFFS.forEach(d => {
+        if (state.statuses[d.id] !== 'approved' && state.statuses[d.id] !== 'rejected') {
+          state.statuses[d.id] = 'pending';
+        }
+      });
+      state.activeId = DIFFS[0] ? DIFFS[0].id : null;
+
+      updateHeaderPaperMeta();
+      renderPapersSidebar();
+      renderManuscript();
+      syncSectionJumpDropdown();
+      renderReviewCards();
+      updateProgressUI();
+      return true;
+    }
+
+    async function refreshPapersFromDisk() {
+      papersList = await fetchPapersFromDisk();
+      renderPapersSidebar();
+    }
+
+
+    function renderManuscript() {
+      const container = document.getElementById('manuscriptContent');
+      // {{DIFF:id}}   an edit shown in running text, or a block of new text (d.html)
+      // {{DIFF:id:n}} place n of an edit that changes several places (d.places)
+      const rendered = getActiveTemplateHtml().replace(/\{\{(?:DIFF|V2):([0-9.]+)(?::(\d+))?\}\}/g, (_, id, place) => {
+        const d = DIFF_MAP[id];
+        if (!d) return '';
+        const block = place === undefined && d.html;
+        const tag = block ? 'div' : 'span';
+        const placeAttr = place === undefined ? '' : ` data-place="${place}"`;
+        return `<${tag} class="diff-highlight${block ? ' diff-block' : ''}" data-id="${id}"${placeAttr} title="Edit ${id} (${escapeHtml(d.category)}) - Click to review"></${tag}>`;
+      });
+      container.innerHTML = rendered;
+      DIFFS.forEach(d => updateSingleHighlight(d.id));
+
+      // Re-apply saved custom note highlights safely
+      state.customNotes.forEach(note => applyCustomNoteHighlight(note));
+
+      // Click listeners for AI highlights
+      container.querySelectorAll('.diff-highlight').forEach(el => {
+        el.addEventListener('click', (e) => {
+          // Don't hijack if user is dragging a text selection
+          const sel = window.getSelection();
+          if (sel && sel.toString().trim().length > 0) return;
+          const id = el.getAttribute('data-id');
+          selectItem(id, { scrollCard: true, scrollPaper: false });
+          if (window.innerWidth < 1024) switchMobilePane('cards');
+        });
+      });
+
+      // Click listeners for custom note highlights
+      attachNoteMarkListeners();
+    }
+
+    function attachNoteMarkListeners() {
+      document.querySelectorAll('.user-note-mark').forEach(el => {
+        el.onclick = (e) => {
+          const sel = window.getSelection();
+          if (sel && sel.toString().trim().length > 0) return;
+          e.stopPropagation();
+          const noteId = el.getAttribute('data-note-id');
+          selectItem(noteId, { scrollCard: true, scrollPaper: false });
+          if (window.innerWidth < 1024) switchMobilePane('cards');
+        };
+      });
+    }
+
+    // Safely highlight a saved custom note quote in the manuscript DOM
+    function applyCustomNoteHighlight(note) {
+      if (!note || !note.quote || note.quote.length < 2) return;
+      const root = document.getElementById('manuscriptContent');
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          if (node.parentElement && (node.parentElement.closest('.git-del') || node.parentElement.closest('.user-note-mark'))) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      let node;
+      while ((node = walker.nextNode())) {
+        const idx = node.nodeValue.indexOf(note.quote);
+        if (idx !== -1) {
+          const range = document.createRange();
+          range.setStart(node, idx);
+          range.setEnd(node, idx + note.quote.length);
+          const mark = document.createElement('mark');
+          mark.className = 'user-note-mark';
+          mark.setAttribute('data-note-id', note.id);
+          mark.title = `Your Note: ${note.text}`;
+          try {
+            range.surroundContents(mark);
+          } catch (err) {
+            // Gracefully ignore if range cannot be surrounded
+          }
+          break;
+        }
+      }
+    }
+
+    function updateSingleHighlight(id) {
+      const d = DIFF_MAP[id];
+      if (!d) return;
+      const status = state.statuses[id] || 'pending';
+      const showProposed = state.livePreview && status === 'approved';
+      document.querySelectorAll(`.diff-highlight[data-id="${id}"]`).forEach(el => {
+        el.setAttribute('data-status', status);
+        if (el.classList.contains('diff-block')) {
+          const label = status === 'pending' ? 'Proposed' : status === 'approved' ? 'Approved' : 'Rejected';
+          el.setAttribute('data-label', `${label} · ${id}`);
+          // Only swap the content when it changes, so that comment marks inside the block stay
+          const shown = status === 'rejected' && d.htmlOriginal ? 'original' : 'new';
+          if (el.getAttribute('data-shown') !== shown) {
+            el.innerHTML = shown === 'original' ? d.htmlOriginal : d.html;
+            el.setAttribute('data-shown', shown);
+          }
+          el.classList.toggle('hidden', state.livePreview && status === 'rejected' && !d.htmlOriginal);
+        } else {
+          const part = el.hasAttribute('data-place') ? d.places[Number(el.getAttribute('data-place'))] : d;
+          el.textContent = showProposed ? part.proposed : part.original;
+        }
+        el.classList.toggle('live-preview-active', showProposed);
+        el.classList.toggle('is-active', state.activeId === id);
+      });
+    }
+
+    // =========================================================================
+    // 5. SIDEBAR FILTERING & RENDERING (AI CARDS + USER CUSTOM NOTES)
+    // =========================================================================
+    function getVisibleItems() {
+      const items = [];
+
+      // Custom notes
+      const includeNotes =
+        (state.statusFilter === 'all' || state.statusFilter === 'notes') &&
+        (state.catFilter === 'all' || state.catFilter === 'purple');
+
+      if (includeNotes) {
+        state.customNotes.forEach(n => items.push({ kind: 'note', data: n, id: n.id }));
+      }
+
+      // AI Diffs
+      if (state.statusFilter !== 'notes') {
+        DIFFS.forEach(d => {
+          const st = state.statuses[d.id];
+          const statusMatch = state.statusFilter === 'all' || st === state.statusFilter;
+          const catMatch = state.catFilter === 'all' || d.catKey === state.catFilter;
+          if (statusMatch && catMatch) {
+            items.push({ kind: 'diff', data: d, id: d.id });
+          }
+        });
+      }
+
+      return items;
+    }
+
+    function renderReviewCards() {
+      const container = document.getElementById('reviewCardsContainer');
+      const items = getVisibleItems();
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 px-6 text-center rounded-xl border border-dashed border-slate-200 bg-white">
+            <p class="text-sm font-medium text-slate-700">No items match this filter</p>
+            <p class="text-xs text-slate-500 mt-1">Try another filter tab, or select text in the paper to add a custom note.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        if (item.kind === 'note') {
+          const n = item.data;
+          const isActive = state.activeId === n.id;
+          return `
+            <div class="review-card bg-white rounded-xl border border-sky-200/90 p-4 cursor-pointer${isActive ? ' is-active' : ''}" data-card-id="${n.id}" data-kind="note">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${categoryBadgeClass('purple')}">Author</span>
+                  <span class="text-[11px] font-medium text-slate-500">${escapeHtml(n.section)}</span>
+                </div>
+                <button type="button" data-delete-note="${n.id}" title="Delete note" class="text-[11px] text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50 transition">
+                  Delete
+                </button>
+              </div>
+              <blockquote class="text-xs italic text-slate-700 bg-sky-50/70 border-l-2 border-sky-500 pl-2.5 py-1.5 rounded-r-md mb-2.5">
+                &ldquo;${escapeHtml(n.quote)}&rdquo;
+              </blockquote>
+              <textarea
+                data-note-edit="${n.id}"
+                rows="2"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-sky-500 focus:outline-none text-xs text-slate-800 resize-y transition"
+              >${escapeHtml(n.text)}</textarea>
+              <div class="mt-1.5 text-[10px] text-slate-400 text-right">${escapeHtml(n.createdAt)}</div>
+            </div>
+          `;
+        }
+
+        const d = item.data;
+        const status = state.statuses[d.id];
+        const comment = state.comments[d.id] || '';
+        const isActive = state.activeId === d.id;
+        const approveBtnStyle = status === 'approved'
+          ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+          : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700';
+        const rejectBtnStyle = status === 'rejected'
+          ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900'
+          : 'bg-white text-slate-700 border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700';
+
+        return `
+          <div class="review-card bg-white rounded-xl border border-slate-200 p-4 cursor-pointer${isActive ? ' is-active' : ''}" data-card-id="${d.id}" data-kind="diff">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-white">${d.id}</span>
+                <span class="text-[11px] font-medium text-slate-500">${d.section}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${categoryBadgeClass(d.catKey)}">${d.category === 'Purple / Author' ? 'Author' : d.category}</span>
+              </div>
+              <div class="shrink-0">${statusDotHtml(status)}</div>
+            </div>
+
+            ${d.userNote ? `
+              <div class="mb-2.5 px-2.5 py-1.5 rounded-lg bg-amber-50/80 border border-amber-200/70 text-xs text-amber-900">
+                <span class="font-semibold">Your margin note:</span> &ldquo;${escapeHtml(d.userNote)}&rdquo;
+              </div>
+            ` : ''}
+
+            ${state.cardView === 'diff' ? `
+              <div class="rounded-lg border border-slate-200/90 bg-white overflow-hidden text-xs leading-relaxed mb-2.5">
+                <div class="px-3 py-1.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+                  <span class="font-semibold text-[10px] uppercase tracking-wider text-slate-500">Inline Diff</span>
+                  <span class="text-[10px] text-slate-400">
+                    <span class="card-diff-del mr-1">removed</span>
+                    <span class="card-diff-ins">added</span>
+                  </span>
+                </div>
+                <div class="px-3 py-2 text-slate-800 max-h-56 overflow-y-auto pane-scroll">${renderWordDiffHtml(d.original, d.proposed)}</div>
+              </div>
+            ` : `
+              <div class="rounded-lg border border-slate-200/90 overflow-hidden text-xs leading-relaxed mb-2.5">
+                <div class="bg-rose-50/70 px-3 py-2 border-b border-slate-200/80 text-slate-700${d.original ? '' : ' hidden'}">
+                  <span class="inline-block font-semibold text-[10px] uppercase tracking-wider text-rose-700 mr-1.5">Current</span>
+                  <span>${escapeHtml(d.original)}</span>
+                </div>
+                <div class="bg-emerald-50/70 px-3 py-2 text-slate-800 max-h-56 overflow-y-auto pane-scroll">
+                  <span class="inline-block font-semibold text-[10px] uppercase tracking-wider text-emerald-700 mr-1.5">Proposed</span>
+                  <span>${escapeHtml(d.proposed)}</span>
+                </div>
+              </div>
+            `}
+
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">${escapeHtml(d.rationale)}</p>
+
+            <div class="flex items-center gap-2 mb-2.5">
+              <button type="button" data-action="approve" data-id="${d.id}" class="flex-1 h-8 rounded-lg border text-xs font-medium transition inline-flex items-center justify-center gap-1.5 ${approveBtnStyle}">
+                <span>&#10003;</span><span>Approve</span>
+              </button>
+              <button type="button" data-action="reject" data-id="${d.id}" class="flex-1 h-8 rounded-lg border text-xs font-medium transition inline-flex items-center justify-center gap-1.5 ${rejectBtnStyle}">
+                <span>&#10005;</span><span>Reject</span>
+              </button>
+              ${status !== 'pending' ? `
+                <button type="button" data-action="reset" data-id="${d.id}" title="Reset to pending" class="h-8 w-8 shrink-0 rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10a6 6 0 101.76-4.24L4 7.5M4 4v3.5h3.5"/>
+                  </svg>
+                </button>
+              ` : ''}
+            </div>
+
+            <textarea
+              data-comment-id="${d.id}"
+              rows="2"
+              placeholder="Add a comment or your own rewrite..."
+              class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-slate-400 focus:outline-none text-xs text-slate-800 placeholder:text-slate-400 resize-y transition"
+            >${escapeHtml(comment)}</textarea>
+          </div>
+        `;
+      }).join('');
+
+      // Attach listeners
+      container.querySelectorAll('.review-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button') || e.target.closest('textarea')) return;
+          const id = card.getAttribute('data-card-id');
+          selectItem(id, { scrollCard: false, scrollPaper: true });
+        });
+      });
+
+      container.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          setStatus(id, action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'pending');
+        });
+      });
+
+      container.querySelectorAll('textarea[data-comment-id]').forEach(ta => {
+        ta.addEventListener('click', (e) => e.stopPropagation());
+        ta.addEventListener('input', () => {
+          state.comments[ta.getAttribute('data-comment-id')] = ta.value;
+          saveState();
+        });
+      });
+
+      container.querySelectorAll('textarea[data-note-edit]').forEach(ta => {
+        ta.addEventListener('click', (e) => e.stopPropagation());
+        ta.addEventListener('input', () => {
+          const noteId = ta.getAttribute('data-note-edit');
+          const note = state.customNotes.find(n => n.id === noteId);
+          if (note) {
+            note.text = ta.value;
+            saveState();
+          }
+        });
+      });
+
+      container.querySelectorAll('button[data-delete-note]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteCustomNote(btn.getAttribute('data-delete-note'));
+        });
+      });
+    }
+
+    function updateProgressUI() {
+      const total = DIFFS.length;
+      const reviewed = DIFFS.filter(d => state.statuses[d.id] !== 'pending').length;
+      const notesCount = state.customNotes.length;
+      document.getElementById('progressPill').textContent = `${reviewed} / ${total} reviewed · ${notesCount} ${notesCount === 1 ? 'note' : 'notes'}`;
+      document.getElementById('mobileProgress').textContent = `${reviewed} / ${total} · ${notesCount} notes`;
+      document.getElementById('mobileCount').textContent = total + notesCount;
+      document.getElementById('notesTabCount').textContent = notesCount;
+    }
+
+    // =========================================================================
+    // 6. FREE TEXT SELECTION & CUSTOM COMMENTING ENGINE
+    // =========================================================================
+    function detectSectionFromNode(node) {
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      const sec = el ? el.closest('section[data-section-name]') : null;
+      return sec ? sec.getAttribute('data-section-name') : 'Manuscript';
+    }
+
+    function hideSelectionPill() {
+      const pill = document.getElementById('selectionPill');
+      pill.classList.add('hidden');
+      pill.classList.remove('inline-flex');
+    }
+
+    function handleManuscriptSelection() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+        hideSelectionPill();
+        return;
+      }
+
+      const text = sel.toString().trim();
+      if (text.length < 2) {
+        hideSelectionPill();
+        return;
+      }
+
+      const range = sel.getRangeAt(0);
+      const manuscript = document.getElementById('manuscriptContent');
+      if (!manuscript.contains(range.commonAncestorContainer)) {
+        hideSelectionPill();
+        return;
+      }
+
+      const rect = range.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+        hideSelectionPill();
+        return;
+      }
+
+      pendingSelection = {
+        range: range.cloneRange(),
+        quote: text,
+        section: detectSectionFromNode(range.startContainer)
+      };
+
+      const pill = document.getElementById('selectionPill');
+      pill.classList.remove('hidden');
+      pill.classList.add('inline-flex');
+
+      const pillWidth = pill.offsetWidth || 126;
+      const top = Math.max(62, rect.top - 42);
+      const left = Math.min(window.innerWidth - pillWidth - 12, Math.max(12, rect.left + rect.width / 2 - pillWidth / 2));
+      pill.style.top = `${top}px`;
+      pill.style.left = `${left}px`;
+    }
+
+    function openCustomNoteComposer() {
+      if (!pendingSelection) return;
+      hideSelectionPill();
+
+      if (window.innerWidth < 1024) switchMobilePane('cards');
+
+      document.getElementById('composerSectionLabel').textContent = pendingSelection.section;
+      document.getElementById('composerQuote').textContent = pendingSelection.quote;
+      const ta = document.getElementById('composerTextarea');
+      ta.value = '';
+
+      const composer = document.getElementById('customNoteComposer');
+      composer.classList.remove('hidden');
+      ta.focus();
+    }
+
+    function closeCustomNoteComposer() {
+      document.getElementById('customNoteComposer').classList.add('hidden');
+      pendingSelection = null;
+    }
+
+    function saveCustomNote() {
+      if (!pendingSelection) return;
+      const text = document.getElementById('composerTextarea').value.trim();
+      if (!text) {
+        document.getElementById('composerTextarea').focus();
+        return;
+      }
+
+      const noteId = 'note-' + Date.now();
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const note = {
+        id: noteId,
+        quote: pendingSelection.quote,
+        section: pendingSelection.section,
+        text,
+        createdAt: `Added at ${timeStr}`
+      };
+
+      // Try wrapping the exact range in the DOM; fall back to text-search highlighter
+      let wrapped = false;
+      try {
+        const mark = document.createElement('mark');
+        mark.className = 'user-note-mark note-pulse';
+        mark.setAttribute('data-note-id', noteId);
+        mark.title = `Your Note: ${text}`;
+        pendingSelection.range.surroundContents(mark);
+        wrapped = true;
+      } catch (err) {
+        // Cross-node selection: apply safe fallback text-node highlight
+      }
+
+      state.customNotes.unshift(note);
+      state.activeId = noteId;
+      saveState();
+
+      if (!wrapped) {
+        applyCustomNoteHighlight(note);
+      }
+      attachNoteMarkListeners();
+
+      window.getSelection()?.removeAllRanges();
+      closeCustomNoteComposer();
+      updateProgressUI();
+      renderReviewCards();
+    }
+
+    function deleteCustomNote(noteId) {
+      state.customNotes = state.customNotes.filter(n => n.id !== noteId);
+      saveState();
+      renderManuscript();
+      renderReviewCards();
+      updateProgressUI();
+    }
+
+    // =========================================================================
+    // 7. INTERACTIONS: SELECT, APPROVE/REJECT, GIT DIFF, LIVE PREVIEW
+    // =========================================================================
+    function selectItem(id, { scrollCard = true, scrollPaper = true } = {}) {
+      const prevId = state.activeId;
+      state.activeId = id;
+
+      if (prevId) {
+        document.querySelectorAll(`.diff-highlight[data-id="${prevId}"]`).forEach(el => el.classList.remove('is-active'));
+        document.querySelector(`.user-note-mark[data-note-id="${prevId}"]`)?.classList.remove('is-active');
+        document.querySelector(`.review-card[data-card-id="${prevId}"]`)?.classList.remove('is-active');
+      }
+
+      const targetEl =
+        document.querySelector(`.diff-highlight[data-id="${id}"]`) ||
+        document.querySelector(`.user-note-mark[data-note-id="${id}"]`);
+
+      if (targetEl) {
+        targetEl.classList.add('is-active');
+        document.querySelectorAll(`.diff-highlight[data-id="${id}"]`).forEach(el => el.classList.add('is-active'));
+        if (targetEl.classList.contains('user-note-mark')) {
+          targetEl.classList.remove('note-pulse');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('note-pulse');
+        }
+        if (scrollPaper) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: targetEl.offsetHeight > 400 ? 'start' : 'center' });
+        }
+      }
+
+      const cardEl = document.querySelector(`.review-card[data-card-id="${id}"]`);
+      if (cardEl) {
+        cardEl.classList.add('is-active');
+        if (scrollCard) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function setStatus(id, status) {
+      state.statuses[id] = status;
+      state.activeId = id;
+      saveState();
+      updateSingleHighlight(id);
+      updateProgressUI();
+      renderReviewCards();
+      document.querySelectorAll('.diff-highlight').forEach(el => {
+        el.classList.toggle('is-active', el.getAttribute('data-id') === state.activeId);
+      });
+    }
+
+    function syncThemeToggle() {
+      const dark = document.documentElement.classList.contains('dark');
+      document.getElementById('themeToggle').setAttribute('aria-pressed', String(dark));
+      document.getElementById('themeToggleLabel').textContent = dark ? 'Day' : 'Night';
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+      syncThemeToggle();
+    }
+
+    function toggleGitDiff() {
+      state.gitDiff = !state.gitDiff;
+      const btn = document.getElementById('gitDiffToggle');
+      const dot = document.getElementById('gitDiffDot');
+      const banner = document.getElementById('gitDiffBanner');
+      const content = document.getElementById('manuscriptContent');
+
+      btn.setAttribute('aria-pressed', String(state.gitDiff));
+      btn.classList.toggle('bg-slate-900', state.gitDiff);
+      btn.classList.toggle('text-white', state.gitDiff);
+      btn.classList.toggle('border-slate-900', state.gitDiff);
+      btn.classList.toggle('bg-white', !state.gitDiff);
+      btn.classList.toggle('text-slate-700', !state.gitDiff);
+      dot.classList.toggle('bg-emerald-400', state.gitDiff);
+      dot.classList.toggle('bg-slate-300', !state.gitDiff);
+
+      banner.classList.toggle('hidden', !state.gitDiff);
+      content.classList.toggle('show-git-diff', state.gitDiff);
+    }
+
+    function toggleLivePreview() {
+      state.livePreview = !state.livePreview;
+      const btn = document.getElementById('livePreviewToggle');
+      const dot = document.getElementById('livePreviewDot');
+
+      btn.setAttribute('aria-pressed', String(state.livePreview));
+      btn.classList.toggle('bg-emerald-600', state.livePreview);
+      btn.classList.toggle('text-white', state.livePreview);
+      btn.classList.toggle('border-emerald-600', state.livePreview);
+      btn.classList.toggle('bg-white', !state.livePreview);
+      btn.classList.toggle('text-slate-700', !state.livePreview);
+      dot.classList.toggle('bg-white', state.livePreview);
+      dot.classList.toggle('bg-slate-300', !state.livePreview);
+
+      DIFFS.forEach(d => updateSingleHighlight(d.id));
+    }
+
+    function setStatusFilter(val) {
+      state.statusFilter = val;
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        const active = btn.getAttribute('data-status-filter') === val;
+        btn.className = active
+          ? 'status-tab py-1.5 rounded-md bg-white text-slate-900 shadow-xs transition truncate px-1'
+          : 'status-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition truncate px-1';
+      });
+      renderReviewCards();
+    }
+
+    function setCatFilter(val) {
+      state.catFilter = val;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.getAttribute('data-cat-filter') === val;
+        btn.className = active
+          ? 'cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 text-white transition'
+          : 'cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+      });
+      renderReviewCards();
+    }
+
+    function setCardView(val) {
+      state.cardView = val === 'diff' ? 'diff' : 'split';
+      try { localStorage.setItem(CARD_VIEW_KEY, state.cardView); } catch (e) {}
+      document.querySelectorAll('.card-view-tab').forEach(btn => {
+        const active = btn.getAttribute('data-card-view') === state.cardView;
+        btn.className = active
+          ? 'card-view-tab px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs transition'
+          : 'card-view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+      });
+      renderReviewCards();
+    }
+
+    function switchMobilePane(pane) {
+      const paperPane = document.getElementById('manuscriptPane');
+      const reviewPane = document.getElementById('reviewPane');
+      const tabPaper = document.getElementById('mobileTabPaper');
+      const tabCards = document.getElementById('mobileTabCards');
+
+      if (pane === 'paper') {
+        paperPane.classList.remove('hidden');
+        reviewPane.classList.add('hidden');
+        reviewPane.classList.remove('flex');
+        tabPaper.className = 'px-3 py-1 rounded-md bg-white text-slate-900 shadow-xs';
+        tabCards.className = 'px-3 py-1 rounded-md text-slate-600';
+      } else {
+        paperPane.classList.add('hidden');
+        reviewPane.classList.remove('hidden');
+        reviewPane.classList.add('flex');
+        tabCards.className = 'px-3 py-1 rounded-md bg-white text-slate-900 shadow-xs';
+        tabPaper.className = 'px-3 py-1 rounded-md text-slate-600';
+      }
+    }
+
+    // =========================================================================
+    // 8. EXPORT MODAL, COPY & .MD DOWNLOAD
+    // =========================================================================
+    function buildExportMarkdown() {
+      const approved = DIFFS.filter(d => state.statuses[d.id] === 'approved');
+      const rejected = DIFFS.filter(d => state.statuses[d.id] === 'rejected');
+      const pending = DIFFS.filter(d => state.statuses[d.id] === 'pending');
+
+      const lines = [];
+      lines.push(`# Manuscript Review Feedback - ${activePaperTitle} (${(activeVersion || 'v1').toUpperCase()})`);
+      lines.push(`Summary: ${approved.length} Approved | ${rejected.length} Rejected | ${pending.length} Pending | ${state.customNotes.length} Custom Selection Notes`);
+      lines.push('');
+
+      if (state.customNotes.length) {
+        lines.push('## Custom Text-Selection Notes');
+        state.customNotes.forEach((n, idx) => {
+          lines.push(`- **Note ${idx + 1} (${n.section})**`);
+          lines.push(`  - **Quoted text:** "${n.quote}"`);
+          lines.push(`  - **Comment:** ${n.text}`);
+        });
+        lines.push('');
+      }
+
+      const formatDiff = (d) => {
+        const comment = (state.comments[d.id] || '').trim();
+        let block = `- **[${d.id}] (${d.section} - ${d.category})**`;
+        if (comment) block += `\n  - **Author comment:** ${comment}`;
+        if (state.statuses[d.id] === 'approved') {
+          block += d.proposed.length > 1500
+            ? `\n  - **Accepted text:** the whole new text of ${d.id} as shown in ${(activeVersion || '').toUpperCase()}`
+            : `\n  - **Accepted text:** ${d.proposed}`;
+        } else if (state.statuses[d.id] === 'rejected') {
+          block += d.original ? `\n  - **Kept original:** ${d.original}` : '\n  - **Not added**';
+        }
+        return block;
+      };
+
+      if (approved.length) {
+        lines.push('## Approved AI Proposals');
+        approved.forEach(d => lines.push(formatDiff(d)));
+        lines.push('');
+      }
+
+      if (rejected.length) {
+        lines.push('## Rejected AI Proposals');
+        rejected.forEach(d => lines.push(formatDiff(d)));
+        lines.push('');
+      }
+
+      const pendingWithComments = pending.filter(d => (state.comments[d.id] || '').trim().length > 0);
+      if (pendingWithComments.length) {
+        lines.push('## Pending AI Proposals with Comments');
+        pendingWithComments.forEach(d => lines.push(formatDiff(d)));
+        lines.push('');
+      }
+
+      if (pending.length && pendingWithComments.length !== pending.length) {
+        const uncommentedIds = pending.filter(d => !(state.comments[d.id] || '').trim()).map(d => d.id);
+        lines.push(`## Remaining Pending (No Comment): ${uncommentedIds.join(', ')}`);
+      }
+
+      return {
+        text: lines.join('\n').trim(),
+        summary: `${approved.length} approved, ${rejected.length} rejected, ${pending.length} pending · ${state.customNotes.length} custom notes`
+      };
+    }
+
+    function openExportModal() {
+      const { text, summary } = buildExportMarkdown();
+      document.getElementById('exportSummaryLine').textContent = summary;
+      document.getElementById('exportTextarea').value = text;
+      resetConfirmArmed = false;
+      const resetBtn = document.getElementById('resetAllBtn');
+      resetBtn.textContent = 'Reset All';
+      resetBtn.className = 'text-xs font-medium text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition';
+
+      const modal = document.getElementById('exportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('exportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function copyExportText() {
+      const ta = document.getElementById('exportTextarea');
+      ta.focus();
+      ta.select();
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(ta.value);
+          copied = true;
+        } catch (e) {}
+      }
+      if (!copied) {
+        try {
+          copied = document.execCommand('copy');
+        } catch (e) {
+          console.warn('Copy fallback failed:', e);
+        }
+      }
+      const label = document.getElementById('copyBtnLabel');
+      label.textContent = 'Copied!';
+      setTimeout(() => { label.textContent = 'Copy Markdown'; }, 1800);
+    }
+
+    function downloadExportMd() {
+      const { text } = buildExportMarkdown();
+      const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activePaperId}_${activeVersion || 'v1'}_review_feedback.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleResetAll() {
+      const resetBtn = document.getElementById('resetAllBtn');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        resetBtn.textContent = 'Click again to confirm reset';
+        resetBtn.className = 'text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg transition';
+        return;
+      }
+      DIFFS.forEach(d => {
+        state.statuses[d.id] = 'pending';
+        state.comments[d.id] = '';
+      });
+      state.customNotes = [];
+      saveState();
+      renderManuscript();
+      renderReviewCards();
+      updateProgressUI();
+      closeExportModal();
+    }
+
+    // =========================================================================
+    // 9. KEYBOARD SHORTCUTS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+      if (!document.getElementById('exportModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeExportModal();
+        return;
+      }
+
+      if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        toggleGitDiff();
+        return;
+      }
+      if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        toggleTheme();
+        return;
+      }
+      if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        toggleLivePreview();
+        return;
+      }
+      if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        setCardView(state.cardView === 'diff' ? 'split' : 'diff');
+        return;
+      }
+      if (e.key === '[') {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
+
+      const visible = getVisibleItems();
+      if (!visible.length) return;
+      const idx = visible.findIndex(item => item.id === state.activeId);
+
+      if (e.key === 'j' || e.key === 'J') {
+        e.preventDefault();
+        const next = visible[(idx + 1) % visible.length];
+        selectItem(next.id, { scrollCard: true, scrollPaper: true });
+      } else if (e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        const prev = visible[(idx - 1 + visible.length) % visible.length];
+        selectItem(prev.id, { scrollCard: true, scrollPaper: true });
+      } else if ((e.key === 'a' || e.key === 'A') && DIFF_MAP[state.activeId]) {
+        e.preventDefault();
+        setStatus(state.activeId, 'approved');
+      } else if ((e.key === 'r' || e.key === 'R') && DIFF_MAP[state.activeId]) {
+        e.preventDefault();
+        setStatus(state.activeId, 'rejected');
+      }
+    });
+
+
+    window.addEventListener('pagehide', () => {
+      try {
+        const md = buildExportMarkdown().text;
+        fetch(`/api/state?paper=${encodeURIComponent(activePaperId)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            paper: activePaperId,
+            activeVersion,
+            statuses: state.statuses,
+            comments: state.comments,
+            customNotes: state.customNotes,
+            markdown: md
+          }),
+          keepalive: true
+        });
+      } catch (e) {}
+    });
+
+    let appInitialized = false;
+    async function initWorkbench() {
+      if (appInitialized) return;
+      appInitialized = true;
+      try {
+        papersList = await fetchPapersFromDisk();
+        let savedPaper = null;
+        try { savedPaper = localStorage.getItem(LAST_PAPER_KEY); } catch (e) {}
+
+        const initialPaper =
+          papersList.find(p => p.id === savedPaper && (p.versions || []).length) ||
+          papersList.find(p => (p.versions || []).length) ||
+          papersList[0];
+
+        if (!initialPaper || !(initialPaper.versions || []).length) {
+          renderPapersSidebar();
+          setDiskStatus('offline', 'No snapshots found · check server');
+          renderManuscript();
+          renderReviewCards();
+          updateProgressUI();
+          return;
+        }
+
+        activePaperId = initialPaper.id;
+        activePaperTitle = initialPaper.title;
+        await loadState(activePaperId);
+
+        const targetVer = initialPaper.versions[initialPaper.versions.length - 1].version;
+        const loadedSnap = await selectPaperVersion(activePaperId, targetVer);
+        if (!loadedSnap) {
+          setDiskStatus('offline', 'Snapshot missing · check server');
+          renderPapersSidebar();
+          renderManuscript();
+          renderReviewCards();
+          updateProgressUI();
+        }
+      } catch (err) {
+        console.error('Init error:', err);
+        setDiskStatus('offline', 'Init error · check console');
+        renderPapersSidebar();
+        renderManuscript();
+        renderReviewCards();
+        updateProgressUI();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Section jump dropdown
+      document.getElementById('sectionJump')?.addEventListener('change', (e) => {
+        const target = document.getElementById(e.target.value);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      // Papers sidebar controls
+      document.getElementById('sidebarToggleBtn')?.addEventListener('click', toggleSidebar);
+      document.getElementById('collapseSidebarBtn')?.addEventListener('click', () => setSidebarCollapsed(true));
+      document.getElementById('refreshPapersBtn')?.addEventListener('click', refreshPapersFromDisk);
+      try {
+        const savedCollapsed = localStorage.getItem(SIDEBAR_KEY);
+        if (savedCollapsed === '1' || (savedCollapsed === null && window.innerWidth < 1024)) {
+          setSidebarCollapsed(true);
+        }
+      } catch (e) {}
+
+      // Top bar toggles
+      document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+      syncThemeToggle();
+      document.getElementById('gitDiffToggle')?.addEventListener('click', toggleGitDiff);
+      document.getElementById('livePreviewToggle')?.addEventListener('click', toggleLivePreview);
+
+      // Sidebar filters
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        btn.addEventListener('click', () => setStatusFilter(btn.getAttribute('data-status-filter')));
+      });
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => setCatFilter(btn.getAttribute('data-cat-filter')));
+      });
+      document.querySelectorAll('.card-view-tab').forEach(btn => {
+        btn.addEventListener('click', () => setCardView(btn.getAttribute('data-card-view')));
+      });
+      try {
+        const savedView = localStorage.getItem(CARD_VIEW_KEY);
+        if (savedView === 'diff' || savedView === 'split') {
+          state.cardView = savedView;
+          document.querySelectorAll('.card-view-tab').forEach(btn => {
+            const active = btn.getAttribute('data-card-view') === state.cardView;
+            btn.className = active
+              ? 'card-view-tab px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs transition'
+              : 'card-view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+          });
+        }
+      } catch (e) {}
+
+      // Text selection commenting
+      const manuscriptPane = document.getElementById('manuscriptPane');
+      manuscriptPane?.addEventListener('mouseup', () => setTimeout(handleManuscriptSelection, 10));
+      manuscriptPane?.addEventListener('keyup', () => setTimeout(handleManuscriptSelection, 10));
+      manuscriptPane?.addEventListener('scroll', hideSelectionPill);
+      document.addEventListener('mousedown', (e) => {
+        if (!e.target.closest('#selectionPill')) hideSelectionPill();
+      });
+
+      document.getElementById('selectionPill')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCustomNoteComposer();
+      });
+      document.getElementById('cancelComposerBtn')?.addEventListener('click', closeCustomNoteComposer);
+      document.getElementById('saveCustomNoteBtn')?.addEventListener('click', saveCustomNote);
+
+      // Export modal
+      document.getElementById('exportBtn')?.addEventListener('click', openExportModal);
+      document.getElementById('closeExportModal')?.addEventListener('click', closeExportModal);
+      document.getElementById('copyExportBtn')?.addEventListener('click', copyExportText);
+      document.getElementById('downloadMdBtn')?.addEventListener('click', downloadExportMd);
+      document.getElementById('resetAllBtn')?.addEventListener('click', handleResetAll);
+      document.getElementById('exportModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'exportModal') closeExportModal();
+      });
+
+      // Mobile pane switcher
+      document.getElementById('mobileTabPaper')?.addEventListener('click', () => switchMobilePane('paper'));
+      document.getElementById('mobileTabCards')?.addEventListener('click', () => switchMobilePane('cards'));
+
+      initWorkbench();
+    });
+
+    window.addEventListener('load', () => {
+      initWorkbench();
+    });
+  </script>
+</body>
+</html>

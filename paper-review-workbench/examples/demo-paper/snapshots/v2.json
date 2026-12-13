@@ -1,0 +1,17 @@
+{
+  "version": "v2",
+  "label": "V2 (your V1 decisions applied)",
+  "manuscriptHtml": "<header class=\"mb-10 pb-8 border-b border-slate-200 font-sans\"><div class=\"text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3\">Review draft</div><h1 class=\"text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight font-serif\">How Often Do Neighbours Use a Shared Tool Library?</h1><p class=\"mt-3 text-sm text-slate-600 font-medium\">Demo Author</p></header>\n<section id=\"sec-intro\" data-section-name=\"Introduction\" class=\"mb-9 scroll-mt-12\">\n<h2 class=\"font-sans text-xs font-bold uppercase tracking-widest text-slate-400 mb-3\">1 Introduction</h2>\n<p>A tool library lends drills, ladders and garden tools to people who live nearby. Members say they use the library instead of buying tools they need once a year. We counted loans in one library over twelve months.</p>\n</section>\n<section id=\"sec-method\" data-section-name=\"Method\" class=\"mb-9 scroll-mt-12\">\n<h2 class=\"font-sans text-xs font-bold uppercase tracking-widest text-slate-400 mb-3\">2 Method</h2>\n<p>Volunteers wrote every loan into a paper log. We typed the loans into a spreadsheet each week and checked the loans against the member list.</p>\n<p>We left out 31 loans with no return date, because we could not tell how long members kept the tool.</p>\n</section>\n<section id=\"sec-results\" data-section-name=\"Results\" class=\"mb-9 scroll-mt-12\">\n<h2 class=\"font-sans text-xs font-bold uppercase tracking-widest text-slate-400 mb-3\">3 Results</h2>\n<p>Members borrowed 1,240 tools in the year. {{DIFF:200.1}}</p>\n</section>",
+  "diffs": [
+    {
+      "id": "200.1",
+      "section": "Results",
+      "category": "Your comment on 100.4",
+      "catKey": "purple",
+      "userNote": "Keep it short, drop the Saturday part.",
+      "original": "This is a lot of tools.",
+      "proposed": "That is about 3.4 loans a day.",
+      "rationale": "This is your shorter version. 100.4 was rejected, so the original sentence is still in the text until you approve this one."
+    }
+  ]
+}

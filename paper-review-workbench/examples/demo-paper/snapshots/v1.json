@@ -1,0 +1,54 @@
+{
+  "version": "v1",
+  "label": "V1 (first draft)",
+  "manuscriptHtml": "<header class=\"mb-10 pb-8 border-b border-slate-200 font-sans\"><div class=\"text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3\">Review draft</div><h1 class=\"text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight font-serif\">How Often Do Neighbours Use a Shared Tool Library?</h1><p class=\"mt-3 text-sm text-slate-600 font-medium\">Demo Author</p></header>\n<section id=\"sec-intro\" data-section-name=\"Introduction\" class=\"mb-9 scroll-mt-12\">\n<h2 class=\"font-sans text-xs font-bold uppercase tracking-widest text-slate-400 mb-3\">1 Introduction</h2>\n<p>A tool library lends drills, ladders and garden tools to people who live nearby. {{DIFF:100.1}} We counted loans in one library over twelve months.</p>\n</section>\n<section id=\"sec-method\" data-section-name=\"Method\" class=\"mb-9 scroll-mt-12\">\n<h2 class=\"font-sans text-xs font-bold uppercase tracking-widest text-slate-400 mb-3\">2 Method</h2>\n<p>Volunteers wrote every loan into a paper log. We typed the {{DIFF:100.2:0}} into a spreadsheet each week and checked the {{DIFF:100.2:1}} against the member list.</p>\n{{DIFF:100.3}}\n</section>\n<section id=\"sec-results\" data-section-name=\"Results\" class=\"mb-9 scroll-mt-12\">\n<h2 class=\"font-sans text-xs font-bold uppercase tracking-widest text-slate-400 mb-3\">3 Results</h2>\n<p>Members borrowed 1,240 tools in the year. {{DIFF:100.4}}</p>\n</section>",
+  "diffs": [
+    {
+      "id": "100.1",
+      "section": "Introduction",
+      "category": "Wording",
+      "catKey": "wording",
+      "original": "Many people are of the opinion that such libraries are very useful for the community as a whole.",
+      "proposed": "Members say they use the library instead of buying tools they need once a year.",
+      "rationale": "The first sentence makes a claim without a source. The new sentence states what members told the volunteers."
+    },
+    {
+      "id": "100.2",
+      "section": "Method",
+      "category": "Wording",
+      "catKey": "wording",
+      "original": "log entries … log entries",
+      "proposed": "loans … loans",
+      "rationale": "The paper uses 'loan' everywhere else, so both places now say 'loans'.",
+      "places": [
+        {
+          "original": "log entries",
+          "proposed": "loans"
+        },
+        {
+          "original": "log entries",
+          "proposed": "loans"
+        }
+      ]
+    },
+    {
+      "id": "100.3",
+      "section": "Method",
+      "category": "Content / Pushback",
+      "catKey": "pushback",
+      "original": "",
+      "proposed": "We left out 31 loans with no return date, because we could not tell how long members kept the tool.",
+      "html": "<p>We left out 31 loans with no return date, because we could not tell how long members kept the tool.</p>",
+      "rationale": "A reviewer will ask how missing return dates were handled. This new paragraph answers that."
+    },
+    {
+      "id": "100.4",
+      "section": "Results",
+      "category": "Reframing",
+      "catKey": "reframing",
+      "original": "This is a lot of tools.",
+      "proposed": "That is about 3.4 loans a day, with most loans on Saturdays.",
+      "rationale": "Readers can compare a rate per day with other libraries. The weekday detail is in the log."
+    }
+  ]
+}
